@@ -105,6 +105,11 @@ public class MainActivity extends Activity {
                         -1, 0, 1f));
 
         setContentView(layout);
+        selectedApps.addAll(
+                getSharedPreferences("settings", MODE_PRIVATE)
+                .getStringSet("selected_apps", new HashSet<>())
+        );
+
         loadApps();
 
         Shizuku.addRequestPermissionResultListener(permissionListener);
@@ -112,6 +117,14 @@ public class MainActivity extends Activity {
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addBinderDeadListener(binderDeadListener);
         updateShizukuStatus();
+    }
+
+    private void saveSelectedApps() {
+        getSharedPreferences("settings", MODE_PRIVATE)
+                .edit()
+                .putStringSet("selected_apps",
+                        new HashSet<>(selectedApps))
+                .apply();
     }
 
     private void loadApps() {
@@ -164,6 +177,8 @@ public class MainActivity extends Activity {
                 } else {
                     selectedApps.remove(pkg);
                 }
+
+                saveSelectedApps();
             });
 
             row.addView(check,
