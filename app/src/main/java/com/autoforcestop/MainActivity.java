@@ -4,10 +4,37 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+package com.autoforcestop;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
+
+    private static final int REQUEST_CODE = 1001;
+
+    private TextView status;
+    private Button connectButton;
+
+    private final Shizuku.OnRequestPermissionResultListener
+            permissionListener = (requestCode, grantResult) -> {
+        if (requestCode == REQUEST_CODE) {
+            if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                status.setText("Shizuku autorizado!");
+            } else {
+                status.setText("Autorização não concedida.");
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,9 +58,52 @@ public class MainActivity extends Activity {
         subtitle.setTextColor(Color.LTGRAY);
         subtitle.setGravity(Gravity.CENTER);
 
+        status = new TextView(this);
+        status.setText("Verificando Shizuku...");
+        status.setTextSize(16);
+        status.setTextColor(Color.WHITE);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(0, 40, 0, 30);
+
+        connectButton = new Button(this);
+        connectButton.setText("Conectar ao Shizuku");
+        connectButton.setOnClickListener(v -> connectShizuku());
+
         layout.addView(title);
         layout.addView(subtitle);
+        layout.addView(status);
+        layout.addView(connectButton);
 
         setContentView(layout);
+
+        Shizuku.addRequestPermissionResultListener(permissionListener);
+
+        if (Shizuku.pingBinder()) {
+            status.setText("Shizuku está em execução.");
+        } else {
+            status.setText("Shizuku não está conectado.");
+        }
+    }
+
+    private void connectShizuku() {
+        if (!Shizuku.pingBinder()) {
+            status.setText("Inicie o Shizuku primeiro.");
+            return;
+        }
+
+        if (Shizuku.checkSelfPermission()
+                == PackageManager.PERMISSION_GRANTED) {
+            status.setText("Shizuku autorizado!");
+        } else {
+            status.setText("Solicitando autorização...");
+            Shizuku.requestPermission(REQUEST_CODE);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener);
+        super.onDestroy();
     }
 }
+
