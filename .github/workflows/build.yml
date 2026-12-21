@@ -22,7 +22,7 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
-       - name: Compilar APK
+      - name: Compilar APK
         run: gradle assembleDebug --stacktrace --info
 
       - name: Salvar APK
