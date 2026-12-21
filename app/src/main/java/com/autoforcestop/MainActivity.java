@@ -1,6 +1,9 @@
 package com.autoforcestop;
 
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.InputMethodInfo;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.widget.ScrollView;
@@ -127,6 +130,45 @@ public class MainActivity extends Activity {
                 .apply();
     }
 
+    private boolean isProtectedApp(ResolveInfo app) {
+        String pkg = app.activityInfo.packageName;
+
+        if (pkg.equals(getPackageName())
+                || pkg.equals("moe.shizuku.privileged.api")) {
+            return true;
+        }
+
+        int flags = app.activityInfo.applicationInfo.flags;
+
+        if ((flags & ApplicationInfo.FLAG_SYSTEM) != 0
+                || (flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0) {
+            return true;
+        }
+
+        Intent home = new Intent(Intent.ACTION_MAIN);
+        home.addCategory(Intent.CATEGORY_HOME);
+
+        for (ResolveInfo launcher :
+                getPackageManager().queryIntentActivities(home, 0)) {
+            if (pkg.equals(launcher.activityInfo.packageName)) {
+                return true;
+            }
+        }
+
+        InputMethodManager imm =
+                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+
+        if (imm != null) {
+            for (InputMethodInfo keyboard : imm.getInputMethodList()) {
+                if (pkg.equals(keyboard.getPackageName())) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private void loadApps() {
         appsContainer.removeAllViews();
 
@@ -144,6 +186,11 @@ public class MainActivity extends Activity {
 
         for (ResolveInfo app : apps) {
             String pkg = app.activityInfo.packageName;
+
+            if (isProtectedApp(app)) {
+                selectedApps.remove(pkg);
+                continue;
+            }
 
             if (pkg.equals(getPackageName())
                     || pkg.equals("moe.shizuku.privileged.api")
@@ -186,6 +233,8 @@ public class MainActivity extends Activity {
 
             appsContainer.addView(row);
         }
+
+        saveSelectedApps();
     }
 
     private void updateShizukuStatus() {
