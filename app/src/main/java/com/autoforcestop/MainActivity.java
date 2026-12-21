@@ -18,6 +18,14 @@ public class MainActivity extends Activity {
     private TextView status;
     private Button connectButton;
 
+    private final Shizuku.OnBinderReceivedListener
+            binderReceivedListener = () ->
+            runOnUiThread(this::updateShizukuStatus);
+
+    private final Shizuku.OnBinderDeadListener
+            binderDeadListener = () ->
+            runOnUiThread(this::updateShizukuStatus);
+
     private final Shizuku.OnRequestPermissionResultListener
             permissionListener = (requestCode, grantResult) -> {
         if (requestCode == REQUEST_CODE) {
@@ -71,8 +79,19 @@ public class MainActivity extends Activity {
 
         Shizuku.addRequestPermissionResultListener(permissionListener);
 
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
+        Shizuku.addBinderDeadListener(binderDeadListener);
+        updateShizukuStatus();
+    }
+
+    private void updateShizukuStatus() {
         if (Shizuku.pingBinder()) {
-            status.setText("Shizuku está em execução.");
+            if (Shizuku.checkSelfPermission()
+                    == PackageManager.PERMISSION_GRANTED) {
+                status.setText("Shizuku autorizado!");
+            } else {
+                status.setText("Shizuku conectado. Autorize o acesso.");
+            }
         } else {
             status.setText("Shizuku não está conectado.");
         }
@@ -96,6 +115,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         Shizuku.removeRequestPermissionResultListener(permissionListener);
+        Shizuku.removeBinderReceivedListener(binderReceivedListener);
+        Shizuku.removeBinderDeadListener(binderDeadListener);
         super.onDestroy();
     }
 }
