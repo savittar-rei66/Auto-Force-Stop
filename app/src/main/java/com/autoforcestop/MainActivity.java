@@ -1,6 +1,14 @@
 package com.autoforcestop;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.widget.ScrollView;
+import android.widget.ImageView;
+import android.widget.CheckBox;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -17,6 +25,8 @@ public class MainActivity extends Activity {
 
     private TextView status;
     private Button connectButton;
+    private LinearLayout appsContainer;
+    private final Set<String> selectedApps = new HashSet<>();
 
     private final Shizuku.OnBinderReceivedListener
             binderReceivedListener = () ->
@@ -75,13 +85,92 @@ public class MainActivity extends Activity {
         layout.addView(status);
         layout.addView(connectButton);
 
+        TextView appsTitle = new TextView(this);
+        appsTitle.setText("Aplicativos instalados");
+        appsTitle.setTextColor(Color.WHITE);
+        appsTitle.setTextSize(20);
+        appsTitle.setPadding(0, 30, 0, 20);
+
+        layout.addView(appsTitle);
+
+        ScrollView scrollView = new ScrollView(this);
+
+        appsContainer = new LinearLayout(this);
+        appsContainer.setOrientation(LinearLayout.VERTICAL);
+
+        scrollView.addView(appsContainer);
+
+        layout.addView(scrollView,
+                new LinearLayout.LayoutParams(
+                        -1, 0, 1f));
+
         setContentView(layout);
+        loadApps();
 
         Shizuku.addRequestPermissionResultListener(permissionListener);
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addBinderDeadListener(binderDeadListener);
         updateShizukuStatus();
+    }
+
+    private void loadApps() {
+        appsContainer.removeAllViews();
+
+        PackageManager pm = getPackageManager();
+
+        Intent intent = new Intent(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_LAUNCHER);
+
+        List<ResolveInfo> apps =
+                pm.queryIntentActivities(intent, 0);
+
+        apps.sort(new ResolveInfo.DisplayNameComparator(pm));
+
+        Set<String> displayed = new HashSet<>();
+
+        for (ResolveInfo app : apps) {
+            String pkg = app.activityInfo.packageName;
+
+            if (pkg.equals(getPackageName())
+                    || pkg.equals("moe.shizuku.privileged.api")
+                    || !displayed.add(pkg)) {
+                continue;
+            }
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(8, 12, 8, 12);
+
+            ImageView icon = new ImageView(this);
+            icon.setImageDrawable(app.loadIcon(pm));
+
+            int size = (int) (40 *
+                    getResources().getDisplayMetrics().density);
+
+            row.addView(icon,
+                    new LinearLayout.LayoutParams(size, size));
+
+            CheckBox check = new CheckBox(this);
+            check.setText(app.loadLabel(pm));
+            check.setTextColor(Color.WHITE);
+            check.setPadding(16, 0, 0, 0);
+            check.setChecked(selectedApps.contains(pkg));
+
+            check.setOnCheckedChangeListener((button, checked) -> {
+                if (checked) {
+                    selectedApps.add(pkg);
+                } else {
+                    selectedApps.remove(pkg);
+                }
+            });
+
+            row.addView(check,
+                    new LinearLayout.LayoutParams(-1, -2));
+
+            appsContainer.addView(row);
+        }
     }
 
     private void updateShizukuStatus() {
