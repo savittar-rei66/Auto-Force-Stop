@@ -279,7 +279,30 @@ public class MainActivity extends Activity {
                         .setNegativeButton("Cancelar", null)
                         .setPositiveButton("Confirmar", (dialog, which) -> {
                             if (!isProtectedApp(app)) {
-                                ForceStopManager.openAppSettings(this, pkg);
+                                if (!Shizuku.pingBinder()
+        || Shizuku.checkSelfPermission()
+        != PackageManager.PERMISSION_GRANTED) {
+    status.setText("Autorize o Shizuku primeiro.");
+    return;
+}
+
+if (!forceStopConnection.isConnected()) {
+    forceStopConnection.connect();
+    status.setText("Conectando ao serviço. Tente novamente.");
+    return;
+}
+
+if (!forceStopConnection.hasForceStopPermission()) {
+    status.setText("Permissão Force Stop negada.");
+    return;
+}
+
+boolean success =
+        forceStopConnection.forceStopPackage(pkg);
+
+status.setText(success
+        ? "Force Stop solicitado: " + app.loadLabel(pm)
+        : "Falha ao executar Force Stop.");
                             }
                         })
                         .show();

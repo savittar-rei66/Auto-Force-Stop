@@ -21,7 +21,7 @@ public final class ForceStopConnection {
                         ForceStopService.class))
                 .daemon(false)
                 .processNameSuffix("force_stop")
-                .version(2);
+                .version(3);
     }
 
     private final ServiceConnection connection =
@@ -75,6 +75,22 @@ public final class ForceStopConnection {
 
         try {
             return service.hasForceStopPermission();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean forceStopPackage(String packageName) {
+        if (!isConnected()) {
+            return false;
+        }
+
+        if (packageName == null || packageName.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            return service.forceStopPackage(packageName);
         } catch (Exception e) {
             return false;
         }
