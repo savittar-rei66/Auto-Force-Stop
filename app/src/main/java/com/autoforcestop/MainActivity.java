@@ -121,7 +121,22 @@ public class MainActivity extends Activity {
         });
 
         layout.addView(testServiceButton);
+        Button usageAccessButton = new Button(this);
+        usageAccessButton.setText("Autorizar acesso ao uso");
 
+        usageAccessButton.setOnClickListener(v -> {
+
+            if (UsageAccessManager.hasPermission(this)) {
+
+                status.setText("Acesso ao uso concedido!");
+
+            } else {
+
+                UsageAccessManager.requestPermission(this);
+            }
+        });
+
+        layout.addView(usageAccessButton);
         TextView appsTitle = new TextView(this);
         appsTitle.setText("Aplicativos instalados");
         appsTitle.setTextColor(Color.WHITE);
