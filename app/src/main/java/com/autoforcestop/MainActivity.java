@@ -104,7 +104,12 @@ public class MainActivity extends Activity {
 
             if (forceStopConnection.isConnected()) {
                 int uid = forceStopConnection.getServiceUid();
-                status.setText("UID do serviço: " + uid);
+                boolean allowed =
+                        forceStopConnection.hasForceStopPermission();
+
+                status.setText("UID do serviço: " + uid
+                        + "\nPermissão Force Stop: "
+                        + (allowed ? "Concedida" : "Negada"));
             } else {
                 try {
                     forceStopConnection.connect();
