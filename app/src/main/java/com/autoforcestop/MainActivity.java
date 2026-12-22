@@ -137,7 +137,27 @@ public class MainActivity extends Activity {
         });
 
         layout.addView(usageAccessButton);
-        TextView appsTitle = new TextView(this);
+          AppMonitor appMonitor = new AppMonitor(this);
+
+        Button monitorButton = new Button(this);
+        monitorButton.setText("Testar monitoramento");
+
+        monitorButton.setOnClickListener(v -> {
+
+            if (!UsageAccessManager.hasPermission(this)) {
+                status.setText("Autorize o acesso ao uso.");
+                return;
+            }
+
+            String pkg = appMonitor.getForegroundApp();
+
+            status.setText(pkg != null
+                    ? "Último aplicativo retomado:\n" + pkg
+                    : "Nenhum evento recente detectado.");
+        });
+
+        layout.addView(monitorButton);     
+ TextView appsTitle = new TextView(this);
         appsTitle.setText("Aplicativos instalados");
         appsTitle.setTextColor(Color.WHITE);
         appsTitle.setTextSize(20);
