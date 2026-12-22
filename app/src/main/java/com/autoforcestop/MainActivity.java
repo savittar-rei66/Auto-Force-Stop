@@ -229,7 +229,19 @@ public class MainActivity extends Activity {
             });
 
             row.addView(check,
-                    new LinearLayout.LayoutParams(-1, -2));
+                    new LinearLayout.LayoutParams(0, -2, 1f));
+
+            Button stopButton = new Button(this);
+            stopButton.setText("Parar");
+
+            stopButton.setOnClickListener(v -> {
+                if (!isProtectedApp(app)) {
+                    ForceStopManager.openAppSettings(this, pkg);
+                }
+            });
+
+            row.addView(stopButton,
+                    new LinearLayout.LayoutParams(-2, -2));
 
             appsContainer.addView(row);
         }
