@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
 
     private static final int REQUEST_CODE = 1001;
 
+    private ForceStopConnection forceStopConnection;
     private TextView status;
     private Button connectButton;
     private LinearLayout appsContainer;
@@ -53,6 +54,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        forceStopConnection = new ForceStopConnection(this);
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -87,6 +90,32 @@ public class MainActivity extends Activity {
         layout.addView(subtitle);
         layout.addView(status);
         layout.addView(connectButton);
+
+        Button testServiceButton = new Button(this);
+        testServiceButton.setText("Testar serviço Shizuku");
+
+        testServiceButton.setOnClickListener(v -> {
+            if (!Shizuku.pingBinder()
+                    || Shizuku.checkSelfPermission()
+                    != PackageManager.PERMISSION_GRANTED) {
+                status.setText("Autorize o Shizuku primeiro.");
+                return;
+            }
+
+            if (forceStopConnection.isConnected()) {
+                int uid = forceStopConnection.getServiceUid();
+                status.setText("UID do serviço: " + uid);
+            } else {
+                try {
+                    forceStopConnection.connect();
+                    status.setText("Conectando... Toque novamente para testar.");
+                } catch (Exception e) {
+                    status.setText("Falha na conexão com o serviço.");
+                }
+            }
+        });
+
+        layout.addView(testServiceButton);
 
         TextView appsTitle = new TextView(this);
         appsTitle.setText("Aplicativos instalados");
@@ -235,9 +264,20 @@ public class MainActivity extends Activity {
             stopButton.setText("Parar");
 
             stopButton.setOnClickListener(v -> {
-                if (!isProtectedApp(app)) {
-                    ForceStopManager.openAppSettings(this, pkg);
+                if (isProtectedApp(app)) {
+                    return;
                 }
+
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Forçar parada")
+                        .setMessage("Deseja parar " + app.loadLabel(pm) + "?")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Confirmar", (dialog, which) -> {
+                            if (!isProtectedApp(app)) {
+                                ForceStopManager.openAppSettings(this, pkg);
+                            }
+                        })
+                        .show();
             });
 
             row.addView(stopButton,

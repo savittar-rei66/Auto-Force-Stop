@@ -1,0 +1,70 @@
+package com.autoforcestop;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.ServiceConnection;
+import android.os.IBinder;
+import android.content.pm.PackageManager;
+
+import rikka.shizuku.Shizuku;
+
+public final class ForceStopConnection {
+
+    private IForceStopService service;
+
+    private final Shizuku.UserServiceArgs args;
+
+    public ForceStopConnection(Context context) {
+        args = new Shizuku.UserServiceArgs(
+                new ComponentName(
+                        context,
+                        ForceStopService.class))
+                .daemon(false)
+                .processNameSuffix("force_stop")
+                .version(1);
+    }
+
+    private final ServiceConnection connection =
+            new ServiceConnection() {
+
+        @Override
+        public void onServiceConnected(
+                ComponentName name, IBinder binder) {
+
+            service = IForceStopService.Stub.asInterface(binder);
+        }
+
+        @Override
+        public void onServiceDisconnected(
+                ComponentName name) {
+
+            service = null;
+        }
+    };
+
+    public void connect() {
+        if (Shizuku.pingBinder()
+                && Shizuku.checkSelfPermission()
+                == PackageManager.PERMISSION_GRANTED) {
+
+            Shizuku.bindUserService(args, connection);
+        }
+    }
+
+    public boolean isConnected() {
+        return service != null
+                && service.asBinder().pingBinder();
+    }
+
+    public int getServiceUid() {
+        if (!isConnected()) {
+            return -1;
+        }
+
+        try {
+            return service.getServiceUid();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+}

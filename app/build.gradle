@@ -7,6 +7,10 @@ android {
     namespace 'com.autoforcestop'
     compileSdk 35
 
+    buildFeatures {
+        aidl true
+    }
+
     defaultConfig {
         applicationId 'com.autoforcestop'
         minSdk 24
