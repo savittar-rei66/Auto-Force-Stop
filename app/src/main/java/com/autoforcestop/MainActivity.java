@@ -156,7 +156,41 @@ public class MainActivity extends Activity {
                     : "Nenhum evento recente detectado.");
         });
 
-        layout.addView(monitorButton);     
+        layout.addView(monitorButton);
+
+        Button startMonitorButton = new Button(this);
+        startMonitorButton.setText("Ativar monitoramento");
+
+        startMonitorButton.setOnClickListener(v -> {
+            if (!UsageAccessManager.hasPermission(this)) {
+                UsageAccessManager.requestPermission(this);
+                return;
+            }
+
+            Intent serviceIntent =
+                    new Intent(this, AutoStopService.class);
+
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(serviceIntent);
+            } else {
+                startService(serviceIntent);
+            }
+
+            status.setText("Monitoramento solicitado.");
+        });
+
+        layout.addView(startMonitorButton);
+
+        Button stopMonitorButton = new Button(this);
+        stopMonitorButton.setText("Desativar monitoramento");
+
+        stopMonitorButton.setOnClickListener(v -> {
+            stopService(new Intent(this, AutoStopService.class));
+            status.setText("Monitoramento desativado.");
+        });
+
+        layout.addView(stopMonitorButton);
+     
  TextView appsTitle = new TextView(this);
         appsTitle.setText("Aplicativos instalados");
         appsTitle.setTextColor(Color.WHITE);
