@@ -65,6 +65,28 @@ public final class AppProtection {
                 }
             }
 
+            android.view.accessibility.AccessibilityManager am =
+                    context.getSystemService(
+                        android.view.accessibility.AccessibilityManager.class);
+
+            if (am == null) {
+                return true;
+            }
+
+            for (android.accessibilityservice.AccessibilityServiceInfo service :
+                    am.getInstalledAccessibilityServiceList()) {
+
+                if (service.getResolveInfo() == null
+                        || service.getResolveInfo().serviceInfo == null) {
+                    return true;
+                }
+
+                if (pkg.equals(
+                        service.getResolveInfo().serviceInfo.packageName)) {
+                    return true;
+                }
+            }
+
             DevicePolicyManager dpm =
                     context.getSystemService(
                             DevicePolicyManager.class);
