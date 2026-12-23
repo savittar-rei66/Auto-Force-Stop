@@ -24,6 +24,11 @@ public class AutoStopService extends Service {
 
     private long lastCheck;
 
+    private static final long EXIT_DELAY = 5000;
+
+    private final java.util.Map<String, Long> pendingStops =
+            new java.util.HashMap<>();
+
     private final Runnable monitorTask = new Runnable() {
 
         @Override
@@ -50,6 +55,7 @@ public class AutoStopService extends Service {
 
                     case android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED:
                         action = "RESUMED";
+                        pendingStops.remove(event.packageName);
                         break;
 
                     case android.app.usage.UsageEvents.Event.ACTIVITY_PAUSED:
@@ -58,6 +64,17 @@ public class AutoStopService extends Service {
 
                     case android.app.usage.UsageEvents.Event.ACTIVITY_STOPPED:
                         action = "STOPPED";
+
+                        if (getSharedPreferences("settings", MODE_PRIVATE)
+                                .getStringSet("selected_apps",
+                                    java.util.Collections.emptySet())
+                                .contains(event.packageName)) {
+
+                            pendingStops.put(
+                                event.packageName,
+                                android.os.SystemClock.elapsedRealtime()
+                            );
+                        }
                         break;
 
                     default:
@@ -66,6 +83,24 @@ public class AutoStopService extends Service {
 
                 Log.d("AutoForceStop",
                         action + " | " + event.packageName);
+            }
+
+            java.util.Iterator<java.util.Map.Entry<String, Long>>
+                    iterator = pendingStops.entrySet().iterator();
+
+            while (iterator.hasNext()) {
+
+                java.util.Map.Entry<String, Long> entry =
+                        iterator.next();
+
+                if (android.os.SystemClock.elapsedRealtime()
+                        - entry.getValue() >= EXIT_DELAY) {
+
+                    Log.d("AutoForceStop",
+                            "POSSIBLE_EXIT | " + entry.getKey());
+
+                    iterator.remove();
+                }
             }
 
             lastCheck = now;
