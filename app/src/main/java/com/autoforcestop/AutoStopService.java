@@ -40,9 +40,11 @@ public class AutoStopService extends Service {
                 return;
             }
 
+            try {
             long now = System.currentTimeMillis();
 
             if (lastCheck == 0 || now < lastCheck) {
+                pendingStops.clear();
                 lastCheck = now;
             }
 
@@ -124,6 +126,17 @@ public class AutoStopService extends Service {
 
             lastCheck = now;
 
+            } catch (Exception e) {
+                pendingStops.clear();
+                lastCheck = System.currentTimeMillis();
+
+                Log.e("AutoForceStop",
+                        "Monitoramento interrompido", e);
+
+                stopSelf();
+                return;
+            }
+
             handler.postDelayed(this, CHECK_INTERVAL);
         }
     };
@@ -170,6 +183,8 @@ public class AutoStopService extends Service {
         startForeground(NOTIFICATION_ID, notification);
 
         handler.removeCallbacks(monitorTask);
+        pendingStops.clear();
+        lastCheck = System.currentTimeMillis();
         handler.post(monitorTask);
 
         return START_NOT_STICKY;
@@ -178,6 +193,8 @@ public class AutoStopService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(monitorTask);
+        pendingStops.clear();
+        lastCheck = 0;
         super.onDestroy();
     }
 

@@ -223,8 +223,8 @@ public class MainActivity extends Activity {
                     ? new java.util.Date(time).toString()
                     : "---";
 
-            status.setText("Última possível saída:\\n"
-                    + pkg + "\\n" + date);
+            status.setText("Última possível saída:\n"
+                    + pkg + "\n" + date);
         });
 
         layout.addView(diagnosticsButton);
