@@ -162,6 +162,21 @@ public class MainActivity extends Activity {
         startMonitorButton.setText("Ativar monitoramento");
 
         startMonitorButton.setOnClickListener(v -> {
+
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(
+                        android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+
+                requestPermissions(
+                    new String[]{
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    }, 101);
+
+                status.setText("Autorize as notificações e tente novamente.");
+                return;
+            }
+
             if (!UsageAccessManager.hasPermission(this)) {
                 UsageAccessManager.requestPermission(this);
                 return;

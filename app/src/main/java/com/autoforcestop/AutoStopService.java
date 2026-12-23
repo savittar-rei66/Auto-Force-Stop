@@ -21,7 +21,8 @@ public class AutoStopService extends Service {
             new Handler(Looper.getMainLooper());
 
     private AppMonitor appMonitor;
-    private String lastApp;
+
+    private long lastCheck;
 
     private final Runnable monitorTask = new Runnable() {
 
@@ -34,17 +35,40 @@ public class AutoStopService extends Service {
                 return;
             }
 
-            String currentApp = appMonitor.getForegroundApp();
+            long now = System.currentTimeMillis();
 
-            if (currentApp != null
-                    && !currentApp.equals(lastApp)) {
+            if (lastCheck == 0 || now < lastCheck) {
+                lastCheck = now;
+            }
+
+            for (AppMonitor.AppEvent event :
+                    appMonitor.getEvents(lastCheck, now)) {
+
+                String action;
+
+                switch (event.type) {
+
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED:
+                        action = "RESUMED";
+                        break;
+
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_PAUSED:
+                        action = "PAUSED";
+                        break;
+
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_STOPPED:
+                        action = "STOPPED";
+                        break;
+
+                    default:
+                        continue;
+                }
 
                 Log.d("AutoForceStop",
-                        "App anterior: " + lastApp
-                        + " | App retomado: " + currentApp);
-
-                lastApp = currentApp;
+                        action + " | " + event.packageName);
             }
+
+            lastCheck = now;
 
             handler.postDelayed(this, CHECK_INTERVAL);
         }

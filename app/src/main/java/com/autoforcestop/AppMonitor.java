@@ -3,6 +3,8 @@ package com.autoforcestop;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.content.Context;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class AppMonitor {
 
@@ -17,30 +19,71 @@ public final class AppMonitor {
                         Context.USAGE_STATS_SERVICE);
     }
 
-    public String getForegroundApp() {
+    public static final class AppEvent {
+
+        public final String packageName;
+        public final int type;
+        public final long timestamp;
+
+        public AppEvent(String packageName,
+                        int type,
+                        long timestamp) {
+
+            this.packageName = packageName;
+            this.type = type;
+            this.timestamp = timestamp;
+        }
+    }
+
+    public List<AppEvent> getEvents(long start, long end) {
+
+        List<AppEvent> result = new ArrayList<>();
 
         if (!UsageAccessManager.hasPermission(context)
                 || usageStatsManager == null) {
-            return null;
+            return result;
         }
 
-        long now = System.currentTimeMillis();
+        UsageEvents events =
+                usageStatsManager.queryEvents(start, end);
 
-        UsageEvents events = usageStatsManager.queryEvents(
-                now - 10000, now);
+        if (events == null) {
+            return result;
+        }
 
         UsageEvents.Event event = new UsageEvents.Event();
-
-        String foregroundApp = null;
 
         while (events.hasNextEvent()) {
 
             events.getNextEvent(event);
 
-            if (event.getEventType()
-                    == UsageEvents.Event.ACTIVITY_RESUMED) {
+            int type = event.getEventType();
 
-                foregroundApp = event.getPackageName();
+            if (type == UsageEvents.Event.ACTIVITY_RESUMED
+                    || type == UsageEvents.Event.ACTIVITY_PAUSED
+                    || type == UsageEvents.Event.ACTIVITY_STOPPED) {
+
+                result.add(new AppEvent(
+                        event.getPackageName(),
+                        type,
+                        event.getTimeStamp()
+                ));
+            }
+        }
+
+        return result;
+    }
+
+    public String getForegroundApp() {
+
+        long now = System.currentTimeMillis();
+
+        String foregroundApp = null;
+
+        for (AppEvent event : getEvents(now - 10000, now)) {
+
+            if (event.type == UsageEvents.Event.ACTIVITY_RESUMED) {
+                foregroundApp = event.packageName;
             }
         }
 
