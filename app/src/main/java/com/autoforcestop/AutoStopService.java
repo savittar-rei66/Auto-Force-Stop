@@ -93,6 +93,17 @@ public class AutoStopService extends Service {
                 java.util.Map.Entry<String, Long> entry =
                         iterator.next();
 
+                if (AppProtection.isProtected(
+                        AutoStopService.this, entry.getKey())
+                        || !getSharedPreferences("settings", MODE_PRIVATE)
+                            .getStringSet("selected_apps",
+                                java.util.Collections.emptySet())
+                            .contains(entry.getKey())) {
+
+                    iterator.remove();
+                    continue;
+                }
+
                 if (android.os.SystemClock.elapsedRealtime()
                         - entry.getValue() >= EXIT_DELAY) {
 
