@@ -99,6 +99,14 @@ public class AutoStopService extends Service {
                     Log.d("AutoForceStop",
                             "POSSIBLE_EXIT | " + entry.getKey());
 
+
+                    getSharedPreferences("diagnostics", MODE_PRIVATE)
+                            .edit()
+                            .putString("last_exit", entry.getKey())
+                            .putLong("last_exit_time",
+                                    System.currentTimeMillis())
+                            .apply();
+
                     iterator.remove();
                 }
             }

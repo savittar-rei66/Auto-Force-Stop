@@ -205,6 +205,30 @@ public class MainActivity extends Activity {
         });
 
         layout.addView(stopMonitorButton);
+
+        Button diagnosticsButton = new Button(this);
+        diagnosticsButton.setText("Ver diagnóstico");
+
+        diagnosticsButton.setOnClickListener(v -> {
+
+            android.content.SharedPreferences diagnostics =
+                    getSharedPreferences("diagnostics", MODE_PRIVATE);
+
+            String pkg = diagnostics.getString(
+                    "last_exit", "Nenhuma saída detectada");
+
+            long time = diagnostics.getLong("last_exit_time", 0);
+
+            String date = time > 0
+                    ? new java.util.Date(time).toString()
+                    : "---";
+
+            status.setText("Última possível saída:\\n"
+                    + pkg + "\\n" + date);
+        });
+
+        layout.addView(diagnosticsButton);
+
      
  TextView appsTitle = new TextView(this);
         appsTitle.setText("Aplicativos instalados");
