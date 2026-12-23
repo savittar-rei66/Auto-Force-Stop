@@ -392,15 +392,21 @@ status.setText(success
     }
 
     private void updateShizukuStatus() {
-        if (Shizuku.pingBinder()) {
-            if (Shizuku.checkSelfPermission()
-                    == PackageManager.PERMISSION_GRANTED) {
-                status.setText("Shizuku autorizado!");
-            } else {
-                status.setText("Shizuku conectado. Autorize o acesso.");
-            }
-        } else {
+        if (!Shizuku.pingBinder()) {
             status.setText("Shizuku não está conectado.");
+            return;
+        }
+
+        if (Shizuku.checkSelfPermission()
+                != PackageManager.PERMISSION_GRANTED) {
+            status.setText("Autorize o acesso ao Shizuku.");
+            return;
+        }
+
+        if (forceStopConnection.isConnected()) {
+            status.setText("Serviço Shizuku conectado!");
+        } else {
+            status.setText("Shizuku autorizado. Serviço desconectado.");
         }
     }
 
