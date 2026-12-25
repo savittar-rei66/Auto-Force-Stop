@@ -10,6 +10,25 @@ import rikka.shizuku.Shizuku;
 
 public final class ForceStopConnection {
 
+    public enum ConnectionState {
+        DISCONNECTED,
+        CONNECTING,
+        CONNECTED,
+        ERROR
+    }
+
+    private ConnectionState connectionState =
+            ConnectionState.DISCONNECTED;
+
+    public ConnectionState getConnectionState() {
+        return connectionState;
+    }
+
+    private void setConnectionState(ConnectionState state) {
+        connectionState = state;
+        notifyConnectionChanged();
+    }
+
     private IForceStopService service;
 
     private Runnable connectionListener;
@@ -46,7 +65,9 @@ public final class ForceStopConnection {
                 ComponentName name, IBinder binder) {
 
             service = IForceStopService.Stub.asInterface(binder);
-            notifyConnectionChanged();
+            setConnectionState(isConnected()
+                    ? ConnectionState.CONNECTED
+                    : ConnectionState.ERROR);
         }
 
         @Override
@@ -54,7 +75,7 @@ public final class ForceStopConnection {
                 ComponentName name) {
 
             service = null;
-            notifyConnectionChanged();
+            setConnectionState(ConnectionState.DISCONNECTED);
         }
     };
 

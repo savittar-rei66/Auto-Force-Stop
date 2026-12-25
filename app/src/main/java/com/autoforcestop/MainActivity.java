@@ -406,10 +406,27 @@ status.setText(success
             return;
         }
 
-        if (forceStopConnection.isConnected()) {
-            status.setText("Serviço Shizuku conectado!");
-        } else {
-            status.setText("Shizuku autorizado. Serviço desconectado.");
+        switch (forceStopConnection.getConnectionState()) {
+
+            case CONNECTING:
+                status.setText("Conectando ao serviço...");
+                break;
+
+            case CONNECTED:
+                status.setText(
+                    forceStopConnection.isConnected()
+                        ? "Serviço Shizuku conectado!"
+                        : "Serviço desconectado.");
+                break;
+
+            case ERROR:
+                status.setText("Falha na conexão com o serviço.");
+                break;
+
+            default:
+                status.setText(
+                    "Shizuku autorizado. Serviço desconectado.");
+                break;
         }
     }
 
