@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.ServiceConnection;
 import android.os.IBinder;
+import android.util.Log;
 import android.content.pm.PackageManager;
 
 import rikka.shizuku.Shizuku;
@@ -25,6 +26,10 @@ public final class ForceStopConnection {
     }
 
     private void setConnectionState(ConnectionState state) {
+        Log.d("AutoForceStop",
+                "Connection state: "
+                + connectionState + " -> " + state);
+
         connectionState = state;
         notifyConnectionChanged();
     }

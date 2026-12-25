@@ -124,8 +124,12 @@ public class MainActivity extends Activity {
             } else {
                 try {
                     forceStopConnection.connect();
-                    status.setText("Conectando... Toque novamente para testar.");
+                    updateShizukuStatus();
                 } catch (Exception e) {
+                    android.util.Log.e(
+                            "AutoForceStop",
+                            "Service connection failed",
+                            e);
                     status.setText("Falha na conexão com o serviço.");
                 }
             }
@@ -442,7 +446,7 @@ public class MainActivity extends Activity {
 
 if (!forceStopConnection.isConnected()) {
     forceStopConnection.connect();
-    status.setText("Conectando ao serviço. Tente novamente.");
+    updateShizukuStatus();
     return;
 }
 
