@@ -5,3 +5,11 @@ local.properties
 *.iml
 .idea/
 .DS_Store
+
+# Android signing files
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties

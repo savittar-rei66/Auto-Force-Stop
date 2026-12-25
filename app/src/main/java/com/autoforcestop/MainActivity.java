@@ -59,8 +59,8 @@ public class MainActivity extends Activity {
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setPadding(32, 32, 32, 32);
+        layout.setGravity(Gravity.TOP);
+        layout.setPadding(dp(12), dp(12), dp(12), dp(12));
         layout.setBackgroundColor(Color.rgb(18, 18, 24));
 
         TextView title = new TextView(this);
@@ -88,8 +88,19 @@ public class MainActivity extends Activity {
 
         layout.addView(title);
         layout.addView(subtitle);
-        layout.addView(status);
-        layout.addView(connectButton);
+        LinearLayout responsiveBody = new LinearLayout(this);
+
+        ScrollView actionsScroll = new ScrollView(this);
+        actionsScroll.setFillViewport(true);
+
+        LinearLayout actionsPanel = new LinearLayout(this);
+        actionsPanel.setOrientation(LinearLayout.VERTICAL);
+        actionsPanel.setPadding(dp(8), dp(8), dp(8), dp(8));
+
+        actionsScroll.addView(actionsPanel);
+
+        actionsPanel.addView(status);
+        actionsPanel.addView(connectButton);
 
         Button testServiceButton = new Button(this);
         testServiceButton.setText("Testar serviço Shizuku");
@@ -120,7 +131,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        layout.addView(testServiceButton);
+        actionsPanel.addView(testServiceButton);
         Button usageAccessButton = new Button(this);
         usageAccessButton.setText("Autorizar acesso ao uso");
 
@@ -136,7 +147,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        layout.addView(usageAccessButton);
+        actionsPanel.addView(usageAccessButton);
           AppMonitor appMonitor = new AppMonitor(this);
 
         Button monitorButton = new Button(this);
@@ -156,7 +167,7 @@ public class MainActivity extends Activity {
                     : "Nenhum evento recente detectado.");
         });
 
-        layout.addView(monitorButton);
+        actionsPanel.addView(monitorButton);
 
         Button startMonitorButton = new Button(this);
         startMonitorButton.setText("Ativar monitoramento");
@@ -194,7 +205,7 @@ public class MainActivity extends Activity {
             status.setText("Monitoramento solicitado.");
         });
 
-        layout.addView(startMonitorButton);
+        actionsPanel.addView(startMonitorButton);
 
         Button stopMonitorButton = new Button(this);
         stopMonitorButton.setText("Desativar monitoramento");
@@ -204,7 +215,7 @@ public class MainActivity extends Activity {
             status.setText("Monitoramento desativado.");
         });
 
-        layout.addView(stopMonitorButton);
+        actionsPanel.addView(stopMonitorButton);
 
         Button diagnosticsButton = new Button(this);
         diagnosticsButton.setText("Ver diagnóstico");
@@ -227,7 +238,7 @@ public class MainActivity extends Activity {
                     + pkg + "\n" + date);
         });
 
-        layout.addView(diagnosticsButton);
+        actionsPanel.addView(diagnosticsButton);
 
      
  TextView appsTitle = new TextView(this);
@@ -236,7 +247,10 @@ public class MainActivity extends Activity {
         appsTitle.setTextSize(20);
         appsTitle.setPadding(0, 30, 0, 20);
 
-        layout.addView(appsTitle);
+        LinearLayout appsPanel = new LinearLayout(this);
+        appsPanel.setOrientation(LinearLayout.VERTICAL);
+        appsPanel.setPadding(dp(8), dp(8), dp(8), dp(8));
+        appsPanel.addView(appsTitle);
 
         ScrollView scrollView = new ScrollView(this);
 
@@ -245,9 +259,67 @@ public class MainActivity extends Activity {
 
         scrollView.addView(appsContainer);
 
-        layout.addView(scrollView,
-                new LinearLayout.LayoutParams(
-                        -1, 0, 1f));
+        appsPanel.addView(scrollView,
+                new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        layout.addView(responsiveBody,
+                new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        responsiveBody.addView(actionsScroll);
+        responsiveBody.addView(appsPanel);
+
+        responsiveBody.addOnLayoutChangeListener(
+                (view, left, top, right, bottom,
+                 oldLeft, oldTop, oldRight, oldBottom) -> {
+
+            int width = right - left;
+            if (width <= 0) return;
+
+            boolean wide = width >= dp(600);
+
+            android.view.Display display =
+                    layout.getDisplay();
+
+            boolean externalDisplay = display != null
+                    && display.getDisplayId()
+                    != android.view.Display.DEFAULT_DISPLAY;
+
+            String environment = externalDisplay
+                    ? "Tela externa"
+                    : "Tela principal";
+
+            subtitle.setText(environment + " | "
+                    + (wide
+                        ? "Layout desktop"
+                        : "Layout compacto"));
+
+            int orientation = wide
+                    ? LinearLayout.HORIZONTAL
+                    : LinearLayout.VERTICAL;
+
+            if (responsiveBody.getOrientation() == orientation
+                    && responsiveBody.getTag() != null) {
+                return;
+            }
+
+            responsiveBody.setTag(wide);
+            responsiveBody.setOrientation(orientation);
+            responsiveBody.removeAllViews();
+
+            if (wide) {
+                responsiveBody.addView(appsPanel,
+                        new LinearLayout.LayoutParams(0, -1, 0.55f));
+
+                responsiveBody.addView(actionsScroll,
+                        new LinearLayout.LayoutParams(0, -1, 0.45f));
+            } else {
+                responsiveBody.addView(actionsScroll,
+                        new LinearLayout.LayoutParams(-1, 0, 0.55f));
+
+                responsiveBody.addView(appsPanel,
+                        new LinearLayout.LayoutParams(-1, 0, 0.45f));
+            }
+        });
 
         setContentView(layout);
         selectedApps.addAll(
@@ -265,6 +337,11 @@ public class MainActivity extends Activity {
                 () -> runOnUiThread(this::updateShizukuStatus));
 
         updateShizukuStatus();
+    }
+
+    private int dp(float value) {
+        return Math.round(value *
+                getResources().getDisplayMetrics().density);
     }
 
     private void saveSelectedApps() {
