@@ -261,6 +261,9 @@ public class MainActivity extends Activity {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addBinderDeadListener(binderDeadListener);
+        forceStopConnection.setConnectionListener(
+                () -> runOnUiThread(this::updateShizukuStatus));
+
         updateShizukuStatus();
     }
 
@@ -430,6 +433,7 @@ status.setText(success
         Shizuku.removeRequestPermissionResultListener(permissionListener);
         Shizuku.removeBinderReceivedListener(binderReceivedListener);
         Shizuku.removeBinderDeadListener(binderDeadListener);
+        forceStopConnection.setConnectionListener(null);
         super.onDestroy();
     }
 }

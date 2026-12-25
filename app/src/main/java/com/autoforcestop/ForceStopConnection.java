@@ -12,6 +12,20 @@ public final class ForceStopConnection {
 
     private IForceStopService service;
 
+    private Runnable connectionListener;
+
+    public void setConnectionListener(Runnable listener) {
+        connectionListener = listener;
+    }
+
+    private void notifyConnectionChanged() {
+        if (connectionListener != null) {
+            connectionListener.run();
+        }
+    }
+
+
+
     private final Shizuku.UserServiceArgs args;
 
     public ForceStopConnection(Context context) {
@@ -32,6 +46,7 @@ public final class ForceStopConnection {
                 ComponentName name, IBinder binder) {
 
             service = IForceStopService.Stub.asInterface(binder);
+            notifyConnectionChanged();
         }
 
         @Override
@@ -39,6 +54,7 @@ public final class ForceStopConnection {
                 ComponentName name) {
 
             service = null;
+            notifyConnectionChanged();
         }
     };
 
