@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
             permissionListener = (requestCode, grantResult) -> {
         if (requestCode == REQUEST_CODE) {
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                status.setText("Shizuku autorizado!");
+                updateShizukuStatus();
             } else {
                 status.setText("Autorização não concedida.");
             }
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         status.setPadding(0, 40, 0, 30);
 
         connectButton = new Button(this);
-        connectButton.setText("Conectar ao Shizuku");
+        connectButton.setText("Autorizar Shizuku");
         connectButton.setOnClickListener(v -> connectShizuku());
 
         layout.addView(title);
@@ -519,7 +519,7 @@ status.setText(success
 
         if (Shizuku.checkSelfPermission()
                 == PackageManager.PERMISSION_GRANTED) {
-            status.setText("Shizuku autorizado!");
+            updateShizukuStatus();
         } else {
             status.setText("Solicitando autorização...");
             Shizuku.requestPermission(REQUEST_CODE);
