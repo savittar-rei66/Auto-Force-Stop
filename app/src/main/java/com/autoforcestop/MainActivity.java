@@ -164,11 +164,35 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            String pkg = appMonitor.getForegroundApp();
+            long now = System.currentTimeMillis();
 
-            status.setText(pkg != null
-                    ? "Último aplicativo retomado:\n" + pkg
-                    : "Nenhum evento recente detectado.");
+            int resumed = 0;
+            int paused = 0;
+            int stopped = 0;
+
+            for (AppMonitor.AppEvent event :
+                    appMonitor.getEvents(now - 60000, now)) {
+
+                switch (event.type) {
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED:
+                        resumed++;
+                        break;
+
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_PAUSED:
+                        paused++;
+                        break;
+
+                    case android.app.usage.UsageEvents.Event.ACTIVITY_STOPPED:
+                        stopped++;
+                        break;
+                }
+            }
+
+            status.setText(
+                    "Eventos nos últimos 60 segundos:"
+                    + "\nRESUMED: " + resumed
+                    + "\nPAUSED: " + paused
+                    + "\nSTOPPED: " + stopped);
         });
 
         actionsPanel.addView(monitorButton);
