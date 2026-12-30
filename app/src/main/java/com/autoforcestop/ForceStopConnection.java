@@ -106,6 +106,8 @@ public final class ForceStopConnection {
         try {
             return service.getServiceUid();
         } catch (Exception e) {
+            Log.e("AutoForceStop",
+                    "Failed to read service UID", e);
             return -1;
         }
     }
@@ -118,6 +120,8 @@ public final class ForceStopConnection {
         try {
             return service.hasForceStopPermission();
         } catch (Exception e) {
+            Log.e("AutoForceStop",
+                    "Permission verification failed", e);
             return false;
         }
     }
